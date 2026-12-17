@@ -8,6 +8,8 @@
  *    So wird aus "<img src=x onerror=alert(1)>" kein Bild, sondern genau diese Zeichen.
  */
 
+import { splitIntoParts } from "./smileys.js";
+
 /**
  * Hält die Nachrichten eines Raums im Element listElement (ein <ol>).
  * ownSenderId ist die senderId dieses Fensters: daran erkennt die Liste,
@@ -85,10 +87,32 @@ export class MessageList {
 
     const content = documentOfList.createElement("div");
     content.className = "content";
-    content.textContent = message.content;
+    this.fillContent(content, message.content);
 
     item.append(header, content);
     return item;
+  }
+
+  /**
+   * Setzt den Text einer Nachricht ins Element, Smileys als Emoji (Extra).
+   * Jedes Stück geht als Textknoten oder über textContent hinein, nie als
+   * HTML. So bleibt "<img …>" auch mit einem Smiley daneben reiner Text (S6).
+   */
+  fillContent(contentElement, text) {
+    const documentOfList = this.listElement.ownerDocument;
+    const parts = splitIntoParts(text);
+    for (const part of parts) {
+      if (part.type === "smiley") {
+        const smiley = documentOfList.createElement("span");
+        smiley.className = "smiley";
+        smiley.title = part.code;
+        smiley.textContent = part.value;
+        contentElement.append(smiley);
+      } else {
+        const textNode = documentOfList.createTextNode(part.value);
+        contentElement.append(textNode);
+      }
+    }
   }
 
   /**

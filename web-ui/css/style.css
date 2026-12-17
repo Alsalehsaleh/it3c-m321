@@ -263,3 +263,8 @@ button:disabled {
   border: none;
   border-radius: 4px;
 }
+
+/* Extra "Smileys": das Emoji etwas grösser als der Text daneben. */
+.smiley {
+  font-size: 1.2em;
+}
