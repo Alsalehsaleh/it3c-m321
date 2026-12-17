@@ -94,6 +94,19 @@ services:
     networks:
       - chat-net
 
+  # Die Tests der Oberfläche (web-ui/test). Läuft nur auf Abruf:
+  #   docker compose run --rm web-ui-test
+  # Das Profil "test" verhindert, dass "docker compose up" ihn mitstartet.
+  # So braucht der Rechner kein npm, nur Docker.
+  web-ui-test:
+    build:
+      context: web-ui
+      dockerfile: Dockerfile.test
+    # Die Tests brauchen kein Netz: kein Server, nur jsdom.
+    network_mode: none
+    profiles:
+      - test
+
 # Genau EIN ports:-Eintrag in dieser Datei, beim gateway. Alle anderen Dienste
 # sind nur im Netz chat-net erreichbar.
 networks:

@@ -1,0 +1,12 @@
+{
+  "name": "web-ui",
+  "private": true,
+  "description": "Tests der Chat-Oberfläche. Die Seite selbst braucht kein npm.",
+  "type": "module",
+  "scripts": {
+    "test": "node --test"
+  },
+  "devDependencies": {
+    "jsdom": "^25.0.1"
+  }
+}

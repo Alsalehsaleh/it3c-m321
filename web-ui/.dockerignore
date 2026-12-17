@@ -1,0 +1,2 @@
+# Die Abhängigkeiten installiert npm ci im Image selbst.
+node_modules
