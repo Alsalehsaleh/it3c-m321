@@ -1,0 +1,7 @@
+# Was nie in einen Build-Kontext gehört. Der Kontext der meisten Dienste ist
+# das Wurzelverzeichnis; ohne diese Datei schickte Docker auch Build-Ergebnisse
+# und node_modules mit.
+**/target
+**/node_modules
+.git
+.env

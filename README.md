@@ -21,33 +21,49 @@ docker-compose gestartet werden.
 
 Alle Aufgaben werden in **deinem Fork** gelöst. Das Original-Repository bleibt die Referenz.
 
-## Bauen, testen, starten
+## Starten und chatten
+
+Zum Starten braucht es auf dem Rechner nur **Docker**. Java, Maven und Node laufen in den Images.
 
 ```bash
-mvn test                         # alle Tests, RabbitMQ und PostgreSQL kommen per Testcontainers
-docker compose up --build        # RabbitMQ, chat-service, PostgreSQL und batch-writer im Netz chat-net
+cp .env.example .env             # einmal, danach die Passwörter in .env anpassen
+docker compose up -d --build     # RabbitMQ, Postgres, chat-service, batch-writer, gateway
 ```
 
-Kein Dienst veröffentlicht einen **Port** auf den Host. Der einzige offene Port des
-Gesamtsystems gehört später dem Gateway. Wie man trotzdem von innen Nachrichten schickt und in
-der Datenbank nachzählt, steht in [`docs/spec-batch-writer.md`](docs/spec-batch-writer.md),
-Kapitel 5.
+Dann im Browser **http://localhost:8080** öffnen, einen Namen eingeben und einen Raum wählen.
+Ein zweites Fenster (zum Beispiel ein Inkognito-Fenster) mit einem anderen Namen im selben Raum
+öffnen: Was in einem Fenster gesendet wird, erscheint sofort im anderen.
+
+Nur der **gateway** veröffentlicht einen Port, nämlich `8080`. Er liefert die Seite aus und reicht
+`/api/...` im Netz `chat-net` an den `chat-service` weiter. Alle anderen Dienste sind von aussen
+nicht erreichbar. Wie man trotzdem von innen Nachrichten schickt und in der Datenbank nachzählt,
+steht in [`docs/spec-batch-writer.md`](docs/spec-batch-writer.md), Kapitel 5.
 
 Das Schema der Datenbank entsteht beim ersten Start aus
 [`postgres/init/01-schema.sql`](postgres/init/01-schema.sql). Wer es ändert, startet mit
 `docker compose down -v` neu — erst dann läuft das Skript wieder.
 
+## Testen
+
+```bash
+mvn test                              # Backend: RabbitMQ und PostgreSQL kommen per Testcontainers
+docker compose run --rm web-ui-test   # Oberfläche: node --test mit jsdom, im Container
+```
+
+Der zweite Befehl baut beim ersten Mal ein kleines Node-Image mit den Tests aus `web-ui/test/` und
+führt sie in einem Lauf aus. npm muss dafür nicht installiert sein.
+
 ## Was gebaut wird
 
 | Baustein | Technologie | Aufgabe | Stand |
 |---|---|---|---|
-| chat-service | Spring Boot 3, Java 21 | Nimmt Nachrichten per `POST /messages` an, legt sie auf Queue und Fanout-Exchange. Stellt sie per `GET /stream?roomId=…` (Server-Sent Events) sofort an alle Clients eines Raums zu, auch über mehrere Instanzen | vorhanden |
+| chat-service | Spring Boot 3, Java 21 | Nimmt Nachrichten per `POST /messages` an, legt sie auf Queue und Fanout-Exchange. Stellt sie per `GET /stream?roomId=…` (Server-Sent Events) sofort an alle Clients eines Raums zu, auch über mehrere Instanzen. Liefert den Verlauf per `GET /messages?roomId=…` (Datenbank und Puffer, nur lesend) | vorhanden |
 | rabbitmq | RabbitMQ 3.13 | Message Queue zwischen den Services | vorhanden |
 | batch-writer | Spring Boot 3, Java 21 | Einziger Schreiber in die Datenbank: holt Nachrichten aus `chat.persist` und schreibt sie stapelweise | vorhanden |
 | postgres | PostgreSQL 17 | Speichert den Chat-Verlauf in der Tabelle `message` | vorhanden |
+| gateway | nginx | Einziger nach aussen offener Port (`8080`). Liefert die Web-UI aus und reicht `/api/...` an den chat-service weiter, den Stream ungepuffert | vorhanden |
+| web-ui | HTML, CSS, JavaScript | Browser-Client: Name, Raum, Verlauf, Senden, Live-Anzeige, Neuverbinden | vorhanden |
 | keycloak | Keycloak | Login (OIDC) | folgt |
-| web-gateway | nginx | Einziger nach aussen offener Port | folgt |
-| Web-UI | React | Browser-Client | folgt |
 
 Alles unterhalb des Gateways läuft in einem internen Docker-Netzwerk und ist von aussen nicht
 erreichbar.
@@ -64,6 +80,12 @@ erreichbar.
   Vertrag auf der Queue, Verhalten in jedem Fehlerfall, Datenmodell, Abnahmekriterien.
 - [`docs/plan-batch-writer.md`](docs/plan-batch-writer.md) — Umsetzungsplan des `batch-writer`,
   zwölf Aufgaben mit je einem Test und einem Commit.
+- [`docs/spec-live-zustellung.md`](docs/spec-live-zustellung.md) und
+  [`docs/plan-live-zustellung.md`](docs/plan-live-zustellung.md) — Spezifikation und Plan der
+  Live-Zustellung per Server-Sent Events (Bewertung 2).
+- [`docs/spec-chat-oberflaeche.md`](docs/spec-chat-oberflaeche.md) und
+  [`docs/plan-chat-oberflaeche.md`](docs/plan-chat-oberflaeche.md) — Spezifikation und Plan der
+  Chat-Oberfläche im Browser (Bewertung 3).
 - [`CLAUDE.md`](CLAUDE.md) — Codestil-Regeln für dieses Projekt. Gelten auch für dich.
 - [`docs/flipchart-chat-app.png`](docs/flipchart-chat-app.png) — das Flipchart aus der Lektion,
   von dem die Planung ausgeht.
@@ -77,5 +99,8 @@ Der Massstab ist: **kann eine lernende Person jede Zeile vorlesen und sagen, was
 - Sprechende Namen in ganzen Wörtern.
 - Über jeder Methode ein bis zwei Sätze: was sie tut und warum es sie gibt.
 - Kommentare auf Deutsch, als Erklärung an eine Mitlernende.
+
+In JavaScript gilt dasselbe sinngemäss: über jeder Klasse und Funktion ein Kommentar, sprechende
+Namen, Zwischenresultate in benannte Konstanten, fremder Text nur über `textContent`.
 
 Die vollständigen Regeln stehen in [`CLAUDE.md`](CLAUDE.md).
