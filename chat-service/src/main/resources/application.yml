@@ -8,6 +8,20 @@ spring:
     port: 5672
     username: ${RABBITMQ_USER:guest}
     password: ${RABBITMQ_PASSWORD:guest}
+  datasource:
+    # Nur gelesen, für den Verlauf (GET /messages). Im Docker-Netz heisst die
+    # Datenbank "postgres". Verbunden wird erst bei der ersten Abfrage, der
+    # Dienst startet also auch, wenn Postgres noch nicht da ist.
+    url: jdbc:postgresql://${POSTGRES_HOST:localhost}:5432/${POSTGRES_DB:chat}
+    username: ${POSTGRES_USER:chat}
+    # Vorgabe leer statt eines eingebauten Passworts: Im Stack setzt
+    # docker-compose den Wert aus .env. Die Tests ohne Postgres starten so
+    # trotzdem, weil sie nie eine Verbindung öffnen.
+    password: ${POSTGRES_PASSWORD:}
+    hikari:
+      # Ist Postgres weg, wartet eine Abfrage höchstens 2 s auf eine
+      # Verbindung. Danach liefert der Verlauf nur den Puffer.
+      connection-timeout: 2000
     # Gilt für den einzigen Listener, den DeliveryListener (Spec 4.1).
     listener:
       simple:
