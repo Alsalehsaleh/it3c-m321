@@ -8,6 +8,8 @@ FROM nginx:1.27-alpine
 
 COPY gateway/nginx.conf /etc/nginx/conf.d/default.conf
 COPY web-ui/index.html /usr/share/nginx/html/index.html
+COPY web-ui/css /usr/share/nginx/html/css
+COPY web-ui/js /usr/share/nginx/html/js
 
 # EXPOSE dokumentiert den Port nur. Veröffentlicht wird er in
 # docker-compose.yml, als einziger Port des ganzen Systems.
