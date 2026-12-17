@@ -11,6 +11,7 @@ import { ROOMS, RECONNECT_DELAY_MILLIS, MAX_NAME_LENGTH } from "./config.js";
 import { loadHistory, sendMessage } from "./api.js";
 import { MessageList } from "./message-list.js";
 import { RoomConnection, ConnectionStatus } from "./room-connection.js";
+import { TabNotifier } from "./tab-notifier.js";
 
 /** Texte zu den Verbindungszuständen, so wie sie oben rechts stehen. */
 const STATUS_TEXTS = {
@@ -28,6 +29,13 @@ const state = {
   messageList: null,
   sending: false,
 };
+
+/** Extra "Blinkender Tab": zählt neue Nachrichten, solange das Fenster im Hintergrund ist. */
+const tabNotifier = new TabNotifier(
+  document,
+  (callback, delay) => setInterval(callback, delay),
+  (timer) => clearInterval(timer),
+);
 
 /** Alle Elemente der Seite, die der Code braucht, einmal gesucht. */
 const elements = {
@@ -171,9 +179,15 @@ function showConnectionStatus(status) {
   elements.connectionText.textContent = STATUS_TEXTS[status];
 }
 
-/** Wird für jede neue Live-Nachricht aufgerufen. Hier hängen später die Extras an. */
+/**
+ * Wird für jede neue Live-Nachricht aufgerufen. Angezeigt hat die MessageList
+ * sie schon; hier hängen die Extras an. Eigene Nachrichten zählen nicht.
+ */
 function handleNewMessage(message) {
-  // Bisher nichts zu tun: Angezeigt hat die MessageList die Nachricht schon.
+  if (message.senderId === state.senderId) {
+    return;
+  }
+  tabNotifier.countNewMessage();
 }
 
 /** "Senden" geht nur, wenn etwas anderes als Leerzeichen dasteht (S6). */

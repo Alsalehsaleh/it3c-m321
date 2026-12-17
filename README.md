@@ -62,7 +62,7 @@ führt sie in einem Lauf aus. npm muss dafür nicht installiert sein.
 | batch-writer | Spring Boot 3, Java 21 | Einziger Schreiber in die Datenbank: holt Nachrichten aus `chat.persist` und schreibt sie stapelweise | vorhanden |
 | postgres | PostgreSQL 17 | Speichert den Chat-Verlauf in der Tabelle `message` | vorhanden |
 | gateway | nginx | Einziger nach aussen offener Port (`8080`). Liefert die Web-UI aus und reicht `/api/...` an den chat-service weiter, den Stream ungepuffert | vorhanden |
-| web-ui | HTML, CSS, JavaScript | Browser-Client: Name, Raum, Verlauf, Senden, Live-Anzeige, Neuverbinden | vorhanden |
+| web-ui | HTML, CSS, JavaScript | Browser-Client: Name, Raum, Verlauf, Senden, Live-Anzeige, Neuverbinden. Extras: Smileys, blinkender Tab | vorhanden |
 | keycloak | Keycloak | Login (OIDC) | folgt |
 
 Alles unterhalb des Gateways läuft in einem internen Docker-Netzwerk und ist von aussen nicht
