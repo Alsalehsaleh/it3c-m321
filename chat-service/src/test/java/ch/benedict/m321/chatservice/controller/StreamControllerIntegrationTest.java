@@ -72,6 +72,22 @@ class StreamControllerIntegrationTest {
         assertTrue(contentType.startsWith("text/event-stream"), contentType);
     }
 
+    /**
+     * Ohne jede Nachricht kommen Kopfzeilen und ":connected" sofort an. Darauf
+     * wartet die Oberfläche, bevor sie den Verlauf lädt (Bewertung 3).
+     */
+    @Test
+    void sendsConnectedCommentRightAfterSubscribe() throws Exception {
+        UUID roomId = UUID.randomUUID();
+        StreamReader reader = new StreamReader(streamUrl(roomId.toString()), null);
+
+        int statusCode = reader.statusCode();
+        boolean commentArrived = reader.waitForLine(":connected", TIMEOUT);
+        reader.close();
+        assertEquals(200, statusCode);
+        assertTrue(commentArrived);
+    }
+
     /** Fehlt die roomId oder ist sie keine UUID, antwortet Spring mit 400 (Spec 2.2). */
     @Test
     void rejectsMissingOrInvalidRoomId() throws Exception {

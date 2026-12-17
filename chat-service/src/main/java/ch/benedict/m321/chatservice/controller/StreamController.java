@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
+import java.io.IOException;
 import java.util.UUID;
 
 /**
@@ -30,6 +31,9 @@ public class StreamController {
      */
     private static final long NO_TIMEOUT = 0L;
 
+    /** Inhalt der Kommentarzeile direkt nach dem Anmelden: ":connected". */
+    private static final String CONNECTED_COMMENT = "connected";
+
     private final RoomStreamRegistry roomStreamRegistry;
 
     /**
@@ -38,16 +42,37 @@ public class StreamController {
      * Fehlt roomId oder ist sie keine UUID, antwortet Spring selbst mit 400,
      * bevor diese Methode läuft. Der Header Last-Event-ID ist freiwillig: Der
      * Browser schickt ihn nur beim automatischen Neuverbinden (Spec 2.3).
+     *
+     * Nach dem Anmelden geht sofort ":connected" hinaus (Bewertung 3, siehe
+     * sendConnectedComment).
      */
     @GetMapping(path = "/stream", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
     public SseEmitter openStream(
             @RequestParam UUID roomId,
-            @RequestHeader(name = "Last-Event-ID", required = false) String lastEventId) {
+            @RequestHeader(name = "Last-Event-ID", required = false) String lastEventId) throws IOException {
         SseEmitter emitter = new SseEmitter(NO_TIMEOUT);
         RoomStream roomStream = roomStreamRegistry.getOrCreate(roomId);
         registerCleanup(emitter, roomStream);
         roomStream.subscribe(emitter, lastEventId);
+        sendConnectedComment(emitter);
         return emitter;
+    }
+
+    /**
+     * Schickt die Kommentarzeile ":connected", sobald der Stream angemeldet ist.
+     *
+     * Spring schickt die Kopfzeilen erst mit dem ersten Ereignis. Ohne diese
+     * Zeile bliebe die Antwort in einem ruhigen Raum bis zum ersten
+     * Lebenszeichen stumm, bis zu 15 s, und der Browser meldete so lange kein
+     * "open". Die Oberfläche lädt den Verlauf erst nach "open": Dann ist der
+     * Stream sicher angemeldet, und keine Nachricht fällt zwischen Verlauf und
+     * Live-Zustellung durch. Clients ignorieren Kommentarzeilen, data: und id:
+     * bleiben unverändert.
+     */
+    private void sendConnectedComment(SseEmitter emitter) throws IOException {
+        SseEmitter.SseEventBuilder connected = SseEmitter.event();
+        connected.comment(CONNECTED_COMMENT);
+        emitter.send(connected);
     }
 
     /**
