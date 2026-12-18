@@ -154,7 +154,12 @@ durchfällt (Spec Kap. 2). Die Zeile ist ein SSE-Kommentar: Clients ignorieren s
 
 **Geprüft und korrigiert:**
 
-_wird nach der Aufgabe ausgefüllt_
+- Test: `mvn test` im Hauptordner am 17.12.2026 bei mir: BUILD SUCCESS, chat-service 15 Testklassen und batch-writer 9 Testklassen ohne Failures und Errors. `StreamControllerIntegrationTest` 5 von 5 grün, darunter `sendsConnectedCommentRightAfterSubscribe`; `RoomStreamTest` 9 von 9, also unverändert.
+- Nachgefragt und beantwortet:
+  - Warum nach `subscribe`? `:connected` ist die Quittung, dass das Abo steht. Vorher geschickt, gäbe es eine Lücke zwischen Verlauf und Live, eine Nachricht darin würde fehlen.
+  - Ruhiger Raum ohne `:connected`? Bis zum ersten `:ping` (bis 15 s) kein `open`, kein Verlauf, die Seite wirkt hängend.
+  - Warum bleibt Bewertung 2 heil? Nur ein SSE-Kommentar: kein `id:`, kein `data:`, `Last-Event-ID` unverändert, RoomStream nicht angefasst.
+- Korrigiert: nichts.
 
 ---
 
@@ -204,7 +209,8 @@ mit dem vorhandenen Index `(room_id, sent_at DESC)`. PLANUNG.md 3.1 sieht diesen
 
 **Geprüft und korrigiert:**
 
-_wird nach der Aufgabe ausgefüllt_
+- Test: `mvn test` im Hauptordner am 17.12.2026 bei mir: BUILD SUCCESS, chat-service 15 Testklassen und batch-writer 9 Testklassen ohne Failures und Errors. `HistoryIntegrationTest` 4 von 4 grün (letzte 50 älteste zuerst, Datenbank und Puffer ohne Doppelte, leerer Raum, 400). Die bestehenden Tests starten trotz neuer Datenquelle ohne Postgres.
+- Korrigiert: nichts.
 
 ---
 
@@ -255,7 +261,8 @@ ist hier nur ein Platzhalter.
 
 **Geprüft und korrigiert:**
 
-_wird nach der Aufgabe ausgefüllt_
+- Test: `docker compose up -d --build` am 18.12.2026 bei mir, die Seite erscheint unter http://localhost:8080. Live-Nachrichten kommen ohne Verzögerung an, der Stream wird also nicht gepuffert.
+- Korrigiert: nichts.
 
 ---
 
@@ -304,7 +311,9 @@ DOM. Laufen tut alles im Container `web-ui-test`, damit auf dem Rechner kein npm
 
 **Geprüft und korrigiert:**
 
-_wird nach der Aufgabe ausgefüllt_
+- Test: `docker compose run --rm web-ui-test` am 17.12.2026 bei mir: `pass 16`, `fail 0`. Darin der Pflichttest S6 «fremder Text mit HTML erscheint als Text, nicht als Element».
+- Von der KI vor der Übergabe zusätzlich geprüft: die Seite in Chrome hinter echtem nginx gegen einen Testserver mit demselben Vertrag, S2 bis S7 bestanden; die Gegenproben (mit `innerHTML` bzw. ohne Set) waren rot.
+- Korrigiert: nichts.
 
 ---
 
@@ -354,7 +363,8 @@ die `MessageList` verwirft, was schon da ist (Spec Kap. 3). Stream, Verlauf und 
 
 **Geprüft und korrigiert:**
 
-_wird nach der Aufgabe ausgefüllt_
+- Test: `docker compose run --rm web-ui-test` am 17.12.2026 bei mir: `pass 16`, `fail 0`. Darin der Pflichttest S5 «nach einer Neuverbindung erscheint keine Nachricht doppelt und keine fehlt».
+- Korrigiert: nichts.
 
 ---
 
@@ -407,7 +417,8 @@ sich nicht senden (S6). Ein Wort aus 2000 Zeichen bricht mit `overflow-wrap: any
 
 **Geprüft und korrigiert:**
 
-_wird nach der Aufgabe ausgefüllt_
+- Test im Browser am 18.12.2026: zwei Fenster, «Anna» (normal) und «Benn» (inkognito), beide in Raum A. Je mehrere Nachrichten gesendet, auch arabischer Text. Jede erschien sofort im anderen Fenster und genau einmal; eigene rechts grün mit «Du», fremde links mit Name und Uhrzeit; oben «Verbunden» und «Angemeldet als Benn».
+- Korrigiert: nichts.
 
 ---
 
@@ -449,7 +460,8 @@ Wurzelverzeichnis hält `target/` und `node_modules/` aus dem Build-Kontext.
 
 **Geprüft und korrigiert:**
 
-_wird nach der Aufgabe ausgefüllt_
+- Test: README gelesen, sie nennt `cp .env.example .env`, `docker compose up -d --build`, http://localhost:8080, `mvn test` und `docker compose run --rm web-ui-test`. `.env` und `node_modules/` stehen in `.gitignore`.
+- Korrigiert: nichts.
 
 ---
 
@@ -487,7 +499,8 @@ mit `createTextNode` oder `textContent` eingesetzt wird, nie als HTML.
 
 **Geprüft und korrigiert:**
 
-_wird nach der Aufgabe ausgefüllt_
+- Test: `docker compose run --rm web-ui-test` am 17.12.2026 bei mir: `pass 16`, `fail 0`. Darin die drei Smiley-Tests, auch «HTML neben einem Smiley bleibt Text».
+- Korrigiert: nichts.
 
 ---
 
@@ -527,7 +540,8 @@ aus Fenster B drei Nachrichten, Titel von A beobachten, zurück zu A
 
 **Geprüft und korrigiert:**
 
-_wird nach der Aufgabe ausgefüllt_
+- Test: `docker compose run --rm web-ui-test` am 17.12.2026 bei mir: `pass 16`, `fail 0`. Darin die drei Tests zum blinkenden Tab.
+- Korrigiert: nichts.
 
 ---
 
@@ -548,10 +562,23 @@ dieses Plans; der bestehende Text bleibt.
 
 **Geprüft und korrigiert:**
 
-_wird nach der Aufgabe ausgefüllt_
+- Nicht auf einem frischen Klon, sondern in meinem eigenen Ordner nach `docker compose up -d --build` geprüft.
+- S1: Stack startet mit einem Befehl, die Seite erscheint unter http://localhost:8080.
+- S2, S3: im Browser mit zwei Fenstern bestanden (siehe Aufgabe 6).
+- S5, S6: zusätzlich durch die beiden Pflichttests abgedeckt (Aufgabe 4 und 5).
+- S4: Benn wechselte nach Raum B, Annas Nachricht in Raum A erschien dort nicht; zurück in Raum A ohne Neuladen war sie da.
+- S7: `docker compose stop chat-service`, Anna sendet: rote Meldung «Nachricht nicht gesendet: Der Chat-Dienst ist gerade nicht erreichbar. …», der Text blieb im Feld; nach `docker compose start chat-service` liess er sich senden.
+- S8: README und `.gitignore` geprüft (siehe Aufgabe 7); den Quelltext nicht Zeile für Zeile durchgesehen.
 
 ---
 
 ## Änderungen am Plan
 
-_Noch keine._
+### 18.12.2026: Prüfnotizen gesammelt nachgetragen
+
+**Was:** Die Felder «Geprüft und korrigiert» stehen nicht in den Commits der einzelnen Aufgaben,
+sondern gesammelt in einem eigenen Commit am Schluss.
+
+**Warum:** Die KI hat die Aufgaben 1 bis 9 als Commit-Folge geliefert. Ich habe sie eingespielt und
+danach `mvn test`, `docker compose run --rm web-ui-test` und den Browser geprüft. Die Ergebnisse
+gelten für alle Aufgaben zusammen und stehen deshalb hier in einem Commit.
